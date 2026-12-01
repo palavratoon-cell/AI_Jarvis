@@ -110,6 +110,8 @@ Arquivos temporários na raiz, gerados durante a instalação, a apagar: `dl2.lo
 
 ## 13. Limitações do ambiente atual
 
+Para escolher uma máquina que rode todos os perfis, veja [requisitos-hardware.md](requisitos-hardware.md).
+
 - Windows 11, 7,7 GB de RAM (~1,3 GB livres em alguns momentos), disco C: com ~7 GB livres, sem GPU dedicada, sem Docker, sem Linux.
 - Terminal do editor perde o PATH e atrasa a saída; use arquivos de log.
 - Scripts `.ps1` exigem `powershell -NoProfile -ExecutionPolicy Bypass -File ...` (política de execução).
