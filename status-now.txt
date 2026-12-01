@@ -1,0 +1,3 @@
+﻿exit=EXIT=0
+tail=[ok] nexus-quantum-engineering          base=qwen3:4b [ok] nexus-aeronautical-engineering     base=qwen3:4b [ok] nexus-space-engineering            base=qwen3:4b
+api: indisponivel
