@@ -1,0 +1,43 @@
+# Segredos
+.env
+*.pem
+*.key
+
+# Artefatos gerados pelo bootstrap da IA local (específicos da máquina)
+ollama/bootstrap/state.json
+ollama/bootstrap/logs/
+ollama/modelfiles/*.Modelfile
+ai-core/config/models.json
+docker/models.json
+*.log
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+
+# Java
+target/
+*.class
+.idea/
+
+# Node / Angular
+node_modules/
+dist/
+.angular/
+
+# SO / IDE
+.DS_Store
+Thumbs.db
+*.log
+docker/models.json
+ai-core/config/models.json
+
+# Arquivos temporarios
+dl3.exit
+proc.txt
+proc2.txt
+pytest.txt

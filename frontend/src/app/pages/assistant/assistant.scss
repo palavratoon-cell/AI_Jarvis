@@ -1,0 +1,22 @@
+.layout { display: grid; grid-template-columns: 240px 1fr; gap: 16px; align-items: start; }
+.convs { max-height: calc(100vh - 140px); overflow-y: auto; position: sticky; top: 80px; }
+.conv {
+  display: block; width: 100%; text-align: left; background: transparent; color: var(--text); border: 1px solid transparent;
+  border-radius: 8px; padding: 8px; cursor: pointer; font: inherit; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.conv:hover { background: var(--surface-2); }
+.conv.active { border-color: var(--primary); background: var(--primary-soft); }
+.controls { display: flex; gap: 16px; align-items: end; flex-wrap: wrap; margin-bottom: 12px; }
+.controls > div { min-width: 200px; }
+.check { display: flex; gap: 6px; align-items: center; margin: 0 0 8px; }
+.check input { width: auto; }
+.messages { min-height: 260px; max-height: 50vh; overflow-y: auto; margin-bottom: 12px; }
+.msg { margin-bottom: 14px; }
+.msg .who { font-size: 11px; color: var(--muted); text-transform: uppercase; }
+.msg .body { white-space: pre-wrap; word-break: break-word; }
+.msg.user .body { background: var(--primary-soft); border-radius: 10px; padding: 8px 12px; display: inline-block; }
+.meta { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+.notice { font-size: 12px; }
+.composer { display: flex; gap: 12px; align-items: end; }
+.composer textarea { resize: vertical; }
+@media (max-width: 900px) { .layout { grid-template-columns: 1fr; } .convs { position: static; max-height: 160px; } }

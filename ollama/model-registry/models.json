@@ -1,0 +1,99 @@
+{
+  "_comment": "NEXUS Model Registry. Tamanhos são aproximados (ollama.com/library) e servem só para planejamento; o tamanho real e o digest são lidos de /api/tags após o download. Requisitos de RAM são heurísticas conservadoras a calibrar com /api/ps.",
+  "ollama": {
+    "pinned_version": "0.40.19",
+    "pinned_version_source": "https://github.com/ollama/ollama/releases/tag/v0.40.19 (release estável mais recente verificada em 2026-12-01)",
+    "docker_image": "ollama/ollama"
+  },
+  "models": [
+    {
+      "id": "qwen3:1.7b", "name": "Qwen3 1.7B", "vendor": "Alibaba/Qwen", "role": "primary",
+      "specialties": ["general", "reasoning"], "modalities": ["text"], "quantization": "Q4_K_M",
+      "size_gb": 1.4, "min_ram_gb": 4, "license": "Apache-2.0", "tools": true, "structured_output": true,
+      "notes": "Variante mínima para hardware muito limitado."
+    },
+    {
+      "id": "qwen3:4b", "name": "Qwen3 4B", "vendor": "Alibaba/Qwen", "role": "primary",
+      "specialties": ["general", "reasoning", "code"], "modalities": ["text"], "quantization": "Q4_K_M",
+      "size_gb": 2.5, "min_ram_gb": 6, "license": "Apache-2.0", "tools": true, "structured_output": true,
+      "notes": "Núcleo do perfil LIGHT."
+    },
+    {
+      "id": "qwen3:8b", "name": "Qwen3 8B", "vendor": "Alibaba/Qwen", "role": "primary",
+      "specialties": ["general", "reasoning", "code"], "modalities": ["text"], "quantization": "Q4_K_M",
+      "size_gb": 5.2, "min_ram_gb": 10, "license": "Apache-2.0", "tools": true, "structured_output": true,
+      "notes": "Inteligência central do perfil STANDARD."
+    },
+    {
+      "id": "qwen3-embedding:0.6b", "name": "Qwen3 Embedding 0.6B", "vendor": "Alibaba/Qwen", "role": "embedding",
+      "specialties": ["embedding"], "modalities": ["text"], "quantization": "Q8_0",
+      "size_gb": 0.64, "min_ram_gb": 2, "license": "Apache-2.0", "tools": false, "structured_output": false,
+      "notes": "Somente embeddings (/api/embed). Nunca usar como modelo de conversação."
+    },
+    {
+      "id": "gpt-oss:20b", "name": "gpt-oss 20B", "vendor": "OpenAI", "role": "reasoning",
+      "specialties": ["reasoning", "math", "science", "code"], "modalities": ["text"], "quantization": "MXFP4",
+      "size_gb": 14.0, "min_ram_gb": 16, "license": "Apache-2.0", "tools": true, "structured_output": true,
+      "notes": "Raciocínio avançado; exige ~16 GB de memória disponível para o modelo."
+    },
+    {
+      "id": "deepseek-r1:8b", "name": "DeepSeek-R1 8B", "vendor": "DeepSeek", "role": "science",
+      "specialties": ["math", "science", "reasoning"], "modalities": ["text"], "quantization": "Q4_K_M",
+      "size_gb": 5.2, "min_ram_gb": 10, "license": "MIT", "tools": false, "structured_output": false,
+      "notes": "Matemática e ciência; modelo de raciocínio (emite etapas de pensamento)."
+    },
+    {
+      "id": "qwen2.5-coder:7b", "name": "Qwen2.5-Coder 7B", "vendor": "Alibaba/Qwen", "role": "coding",
+      "specialties": ["code"], "modalities": ["text"], "quantization": "Q4_K_M",
+      "size_gb": 4.7, "min_ram_gb": 9, "license": "Apache-2.0", "tools": true, "structured_output": true,
+      "notes": "Desenvolvimento de software."
+    },
+    {
+      "id": "gemma3:4b", "name": "Gemma 3 4B", "vendor": "Google", "role": "vision",
+      "specialties": ["vision", "general"], "modalities": ["text", "image"], "quantization": "Q4_K_M",
+      "size_gb": 3.3, "min_ram_gb": 6, "license": "Gemma Terms of Use", "tools": false, "structured_output": true,
+      "notes": "Interpretação de imagens/diagramas. Não substitui validação dimensional ou estrutural."
+    }
+  ],
+  "profiles": {
+    "LIGHT": {
+      "description": "Hardware limitado, CPU. Núcleo reduzido + embeddings.",
+      "min_ram_gb": 5, "min_vram_gb": 0, "eligibility": "ram_only",
+      "models": {"primary": ["qwen3:4b", "qwen3:1.7b"], "embedding": ["qwen3-embedding:0.6b"]},
+      "runtime": {"num_ctx": 4096, "num_parallel": 1, "max_loaded_models": 1, "keep_alive": "2m"}
+    },
+    "STANDARD": {
+      "description": "Perfil recomendado: Qwen3 8B + embeddings.",
+      "min_ram_gb": 12, "min_vram_gb": 8, "eligibility": "ram_or_vram",
+      "models": {"primary": ["qwen3:8b"], "embedding": ["qwen3-embedding:0.6b"]},
+      "runtime": {"num_ctx": 8192, "num_parallel": 1, "max_loaded_models": 1, "keep_alive": "5m"}
+    },
+    "PROFESSIONAL": {
+      "description": "Especialistas locais: ciência, código e visão; gpt-oss quando compatível.",
+      "min_ram_gb": 24, "min_vram_gb": 16, "eligibility": "ram_or_vram",
+      "models": {
+        "primary": ["qwen3:8b"], "embedding": ["qwen3-embedding:0.6b"],
+        "science": ["deepseek-r1:8b"], "coding": ["qwen2.5-coder:7b"], "vision": ["gemma3:4b"],
+        "reasoning": ["gpt-oss:20b"]
+      },
+      "runtime": {"num_ctx": 8192, "num_parallel": 2, "max_loaded_models": 2, "keep_alive": "5m"}
+    },
+    "ENTERPRISE": {
+      "description": "GPU dedicada e/ou servidor grande; mesmo catálogo com maior concorrência.",
+      "min_ram_gb": 64, "min_vram_gb": 16, "eligibility": "ram_and_vram",
+      "models": {
+        "primary": ["qwen3:8b"], "embedding": ["qwen3-embedding:0.6b"],
+        "science": ["deepseek-r1:8b"], "coding": ["qwen2.5-coder:7b"], "vision": ["gemma3:4b"],
+        "reasoning": ["gpt-oss:20b"]
+      },
+      "runtime": {"num_ctx": 16384, "num_parallel": 4, "max_loaded_models": 3, "keep_alive": "10m"}
+    }
+  },
+  "planning": {
+    "ram_overhead_factor": 1.2,
+    "ram_context_overhead_gb": 1.0,
+    "os_reserve_gb": 2.0,
+    "disk_safety_factor": 1.15,
+    "disk_margin_gb": 2.0
+  }
+}

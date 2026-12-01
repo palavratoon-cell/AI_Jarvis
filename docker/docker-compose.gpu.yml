@@ -1,0 +1,12 @@
+# Sobrescrita opcional para GPU NVIDIA (requer driver + NVIDIA Container Toolkit no hospedeiro; NAO instalados por este projeto).
+# Uso: docker compose --env-file .env -f docker/docker-compose.yml -f docker/docker-compose.gpu.yml up -d
+# Para GPU AMD use a imagem com sufixo -rocm (ollama/ollama:${OLLAMA_VERSION}-rocm) e repasse /dev/kfd e /dev/dri (veja docs.ollama.com/docker).
+services:
+  ollama:
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]

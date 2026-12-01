@@ -1,0 +1,77 @@
+<div class="layout">
+  <aside class="card convs">
+    <button class="btn" style="width:100%;margin-bottom:12px" (click)="newConversation()">Nova conversa</button>
+    @for (c of conversations(); track c.id) {
+      <button class="conv" [class.active]="c.id === conversationId" (click)="open(c)">{{ c.title }}</button>
+    } @empty {
+      <p class="muted">Sem conversas.</p>
+    }
+  </aside>
+
+  <section class="chat">
+    <h1>Assistente de IA</h1>
+    <div class="controls card">
+      <div>
+        <label for="mode">Modo</label>
+        <select id="mode" name="mode" [(ngModel)]="mode">
+          @for (m of modes(); track m.id) {
+            <option [value]="m.id" [disabled]="!m.available">
+              {{ m.label }}{{ m.available ? '' : ' (Fase ' + m.phase + ' — indisponível)' }}
+            </option>
+          }
+        </select>
+      </div>
+      @if (needsAgent) {
+        <div>
+          <label for="agent">Agente</label>
+          <select id="agent" name="agent" [(ngModel)]="agentId">
+            <option value="">Selecione...</option>
+            @for (a of usableAgents; track a.id) {
+              <option [value]="a.id">{{ a.name }}</option>
+            }
+          </select>
+        </div>
+      }
+      <label class="check">
+        <input type="checkbox" name="local" [(ngModel)]="requireLocal" /> Exigir modelo local
+      </label>
+    </div>
+
+    @if (error()) {
+      <div class="alert error" role="alert">{{ error() }}</div>
+    }
+
+    <div class="messages card" aria-live="polite">
+      @for (m of messages(); track $index) {
+        <div class="msg" [class.user]="m.role === 'user'">
+          <div class="who">{{ m.role === 'user' ? 'Você' : 'NEXUS' }}</div>
+          <!-- Texto puro: nunca interpretar HTML vindo do modelo -->
+          <div class="body">{{ m.content }}</div>
+        </div>
+      } @empty {
+        <p class="muted">Inicie uma conversa. As respostas vêm de modelos reais configurados no Model Gateway.</p>
+      }
+      @if (sending()) {
+        <p class="muted">Aguardando resposta...</p>
+      }
+    </div>
+
+    @if (lastReply(); as r) {
+      <div class="meta">
+        <span class="badge warn" title="{{ r.notice }}">Evidência: {{ r.evidenceStatus }}</span>
+        <span class="badge">{{ r.provider }} / {{ r.model }}</span>
+        <span class="badge">{{ r.usage.promptTokens }} + {{ r.usage.completionTokens }} tokens{{ r.usage.estimated ? ' (estimado)' : '' }}</span>
+        <span class="badge">{{ r.latencyMs }} ms</span>
+        @if (r.cached) { <span class="badge">cache</span> }
+        @if (r.redactions.length) { <span class="badge warn">dados sensíveis redigidos: {{ r.redactions.join(', ') }}</span> }
+      </div>
+      <p class="muted notice">{{ r.notice }}</p>
+    }
+
+    <form class="composer" (ngSubmit)="send()">
+      <textarea name="draft" rows="3" maxlength="20000" placeholder="Digite sua pergunta técnica..."
+        [(ngModel)]="draft" (keydown.control.enter)="send()" aria-label="Mensagem"></textarea>
+      <button class="btn" type="submit" [disabled]="sending() || !draft.trim()">Enviar</button>
+    </form>
+  </section>
+</div>

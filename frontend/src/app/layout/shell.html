@@ -1,0 +1,45 @@
+<div class="shell">
+  <aside class="sidebar" [class.open]="menuOpen()">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">N</div>
+      <div>
+        <div class="brand-name">NEXUS AI</div>
+        <div class="brand-sub">Advanced Engineering &amp; Scientific Intelligence</div>
+      </div>
+    </div>
+    <nav aria-label="Navegação principal">
+      @for (item of items(); track item.label) {
+        <a
+          class="nav-item"
+          [class.active]="isActive(item)"
+          [routerLink]="item.path"
+          [queryParams]="item.query ?? null"
+          (click)="menuOpen.set(false)"
+        >
+          <span>{{ item.label }}</span>
+          @if (item.phase) {
+            <span class="phase" title="Funcionalidade ainda não implementada">Fase {{ item.phase }}</span>
+          }
+        </a>
+      }
+    </nav>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <button class="icon-btn menu-btn" (click)="menuOpen.set(!menuOpen())" aria-label="Abrir menu">☰</button>
+      <span class="badge">Fase 1 — Fundação</span>
+      <span class="spacer"></span>
+      <button class="icon-btn" (click)="toggleTheme()" [attr.aria-label]="'Alternar tema'">
+        {{ theme() === 'dark' ? 'Claro' : 'Escuro' }}
+      </button>
+      @if (auth.user(); as u) {
+        <span class="user" title="{{ u.email }}">{{ u.displayName }} · {{ u.role }}</span>
+      }
+      <button class="btn secondary" (click)="logout()">Sair</button>
+    </header>
+    <main class="content">
+      <router-outlet />
+    </main>
+  </div>
+</div>

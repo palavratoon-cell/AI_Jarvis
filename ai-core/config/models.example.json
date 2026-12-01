@@ -1,0 +1,37 @@
+{
+  "providers": [
+    {
+      "name": "ollama-local",
+      "kind": "ollama",
+      "base_url": "http://host.docker.internal:11434",
+      "privacy": "local",
+      "priority": 10,
+      "models": [
+        {"id": "SUBSTITUA_PELO_MODELO_INSTALADO_NO_OLLAMA", "specialties": ["general", "code", "reasoning"], "context_window": 8192}
+      ]
+    },
+    {
+      "name": "openai",
+      "kind": "openai_compat",
+      "base_url": "https://api.openai.com/v1",
+      "api_key_env": "OPENAI_API_KEY",
+      "privacy": "external",
+      "priority": 20,
+      "models": [
+        {"id": "SUBSTITUA_PELO_MODELO_CONTRATADO", "specialties": ["general", "code", "reasoning", "math", "science"],
+         "cost_per_1k_input": 0.0, "cost_per_1k_output": 0.0, "daily_token_budget": 200000}
+      ]
+    },
+    {
+      "name": "anthropic",
+      "kind": "anthropic",
+      "base_url": "https://api.anthropic.com",
+      "api_key_env": "ANTHROPIC_API_KEY",
+      "privacy": "external",
+      "priority": 30,
+      "models": [
+        {"id": "SUBSTITUA_PELO_MODELO_CONTRATADO", "specialties": ["general", "code", "reasoning", "science"]}
+      ]
+    }
+  ]
+}
